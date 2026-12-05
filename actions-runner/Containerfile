@@ -38,6 +38,25 @@ RUN apt-get update && \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# zstd, built from the release's source archive after a check of its SHA-256, as the GitHub-hosted Ubuntu image builds it
+# (`make zstd-release`). actions/cache compresses with zstd when zstd is on PATH and with gzip otherwise, and the method is
+# part of a cache entry's version: with the version of the GitHub-hosted image here as well, a job on these runners and one on
+# a GitHub-hosted runner read and write the same entry. Ubuntu 24.04's package is 1.5.5, so the package is not used.
+# zstdmt and unzstd are the names actions/cache runs through tar; zstd reads the name it is called by.
+ARG ZSTD_VERSION=1.5.7
+ARG ZSTD_SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
+RUN set -eux; \
+    tmp="$(mktemp -d)"; \
+    curl -fsSL --retry 3 -o "$tmp/zstd.tar.gz" \
+        "https://github.com/facebook/zstd/releases/download/v${ZSTD_VERSION}/zstd-${ZSTD_VERSION}.tar.gz"; \
+    echo "${ZSTD_SHA256}  $tmp/zstd.tar.gz" | sha256sum -c -; \
+    tar -xzf "$tmp/zstd.tar.gz" -C "$tmp"; \
+    make -C "$tmp/zstd-${ZSTD_VERSION}" -j "$(nproc)" zstd-release; \
+    install -m 0755 "$tmp/zstd-${ZSTD_VERSION}/programs/zstd" /usr/local/bin/zstd; \
+    for name in zstdmt unzstd zstdcat; do ln -sf zstd "/usr/local/bin/$name"; done; \
+    rm -rf "$tmp"; \
+    test "$(zstd --quiet --version)" = "v${ZSTD_VERSION}" || test "$(zstd --quiet --version)" = "${ZSTD_VERSION}"
+
 # The system libraries and fonts of Chromium, as Playwright 1.64 lists them for Ubuntu 24.04 ("playwright install --with-deps
 # chromium"). The browser itself is not in the image: its version follows the Playwright version of each repository.
 RUN apt-get update && \
@@ -87,6 +106,7 @@ RUN make --version | head -n 1 && \
     envsubst --version | head -n 1 && \
     clamscan --version && \
     freshclam --version && \
+    zstd --version && \
     docker compose version
 
 # Back to the user the runner starts as.
