@@ -40,11 +40,12 @@ RUN apt-get update && \
 
 # zstd, built from the release's source archive after a check of its SHA-256, as the GitHub-hosted Ubuntu image builds it
 # (`make zstd-release`). actions/cache compresses with zstd when zstd is on PATH and with gzip otherwise, and the method is
-# part of a cache entry's version: with the version of the GitHub-hosted image here as well, a job on these runners and one on
-# a GitHub-hosted runner read and write the same entry. Ubuntu 24.04's package is 1.5.5, so the package is not used.
+# part of a cache entry's version: with zstd here as well, a job on these runners and one on a GitHub-hosted runner read and
+# write the same entry. The version is the one the GitHub-hosted ubuntu-24.04 image carries (1.6.0 in its image 20261129.29, read on 2026-12-05,
+# the latest release, which that image builds); Ubuntu 24.04's package is 1.5.5, so the package is not used.
 # zstdmt and unzstd are the names actions/cache runs through tar; zstd reads the name it is called by.
-ARG ZSTD_VERSION=1.5.7
-ARG ZSTD_SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
+ARG ZSTD_VERSION=1.6.0
+ARG ZSTD_SHA256=2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
 RUN set -eux; \
     tmp="$(mktemp -d)"; \
     curl -fsSL --retry 3 -o "$tmp/zstd.tar.gz" \
