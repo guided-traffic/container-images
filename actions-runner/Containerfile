@@ -58,8 +58,11 @@ RUN set -eux; \
     rm -rf "$tmp"; \
     test "$(zstd --quiet --version)" = "v${ZSTD_VERSION}" || test "$(zstd --quiet --version)" = "${ZSTD_VERSION}"
 
-# The system libraries and fonts of Chromium, as Playwright 1.64 lists them for Ubuntu 24.04 ("playwright install --with-deps
-# chromium"). The browser itself is not in the image: its version follows the Playwright version of each repository.
+# The system libraries and fonts of Chromium, Firefox and WebKit, as Playwright 1.64 lists them for Ubuntu 24.04 ("playwright
+# install --with-deps chromium firefox webkit"). The browsers themselves are not in the image: their version follows the
+# Playwright version of each repository. Firefox and WebKit were added after a job that tests in all three engines failed on an
+# Ubuntu mirror in the middle of its sync (Quader's Test and Release 49849598060, 2026-12-16): without their libraries here,
+# such a job reads the archive on every run.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libasound2t64 \
@@ -95,6 +98,51 @@ RUN apt-get update && \
         fonts-wqy-zenhei \
         fonts-tlwg-loma-otf \
         fonts-freefont-ttf \
+        gstreamer1.0-libav \
+        gstreamer1.0-plugins-bad \
+        gstreamer1.0-plugins-base \
+        gstreamer1.0-plugins-good \
+        libavcodec60 \
+        libavif16 \
+        libcairo-gobject2 \
+        libenchant-2-2 \
+        libepoxy0 \
+        libevent-2.1-7t64 \
+        libflite1 \
+        libgdk-pixbuf-2.0-0 \
+        libgles2 \
+        libgstreamer-gl1.0-0 \
+        libgstreamer-plugins-bad1.0-0 \
+        libgstreamer-plugins-base1.0-0 \
+        libgstreamer1.0-0 \
+        libgtk-3-0t64 \
+        libgtk-4-1 \
+        libharfbuzz-icu0 \
+        libharfbuzz0b \
+        libhyphen0 \
+        libicu74 \
+        libjpeg-turbo8 \
+        liblcms2-2 \
+        libmanette-0.2-0 \
+        libopus0 \
+        libpangocairo-1.0-0 \
+        libpng16-16t64 \
+        libsecret-1-0 \
+        libvpx9 \
+        libwayland-client0 \
+        libwayland-egl1 \
+        libwayland-server0 \
+        libwebp7 \
+        libwebpdemux2 \
+        libwoff1 \
+        libx11-xcb1 \
+        libx264-164 \
+        libxcb-shm0 \
+        libxcursor1 \
+        libxi6 \
+        libxml2 \
+        libxrender1 \
+        libxslt1.1 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
